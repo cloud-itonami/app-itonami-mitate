@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-mitate-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiMitate",
+  "ontologySha256": "0d2113e83a5b44690fa300049679ba88d5105c4da4142e13c098818fe8e7b6df",
+  "ontologyMetadataSha256": "f096f8a59d6008c2a98db30f69a7fbfb29d2fcbdbd748f547b651b4fab344600",
+  "sdkTreeSha256": "5a7033e6872914b877bba28044c32fc121c5550f2cef1f5e4bfa06a94ba64994",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "3bf05ba45e10217185b2544642eed8ca3c01bdb6f9e4883791e1b02ff5b4d6cd"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "b376802d7b5eef8f253f74d3acda9cdc97e3c11de6e30c6f1bd22888cd0bc7ca"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "e42a3c4ba1fcf2ef2ca345790c4b33d07dec9bc42ad4f97d0a170ec06e7c2323"
+    },
+    {
+      "path": "sdk/ontology/actions/createTreatmentPlan.ts",
+      "sha256": "d95ae29b4668a72d0820e9154af836996e37b69369e3703a69757c848ffe453e"
+    },
+    {
+      "path": "sdk/ontology/actions/issueTriageVerdict.ts",
+      "sha256": "7511a6d2a9086cf853cdeddb4300e9996d21805fa52cb0612aa10cf6ff904199"
+    },
+    {
+      "path": "sdk/ontology/actions/logDiagnosticResult.ts",
+      "sha256": "1d9d3a910265ccbaffa0d3f87d5d81c8005275df57623c4ea9b8a893a0e6523c"
+    },
+    {
+      "path": "sdk/ontology/actions/placeDiagnosticOrder.ts",
+      "sha256": "25c0b5edb5dc1b1b6036075129299bedb69e1c665ac8a1d800fc9d4f248690f0"
+    },
+    {
+      "path": "sdk/ontology/actions/recordOutcomeFollowup.ts",
+      "sha256": "1fd19e017f0366c43ff435b1fc502c5c9269749e27c0444bf064a950720458ed"
+    },
+    {
+      "path": "sdk/ontology/actions/recordRhinitisIntake.ts",
+      "sha256": "ec0e251f8901d7e765ed4992e105fc7ff6ccca56c4c29a7f668db53f112949d5"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "34faea831640e82be9bba59021986f0f5d6bba1bc8089085ae70a715612d7979"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "f1627f0b82f17fb600b76a7a7e0125efc217f544a9a08e2cfbc03c834390bd58"
+    },
+    {
+      "path": "sdk/ontology/objects/DiagnosticOrder.ts",
+      "sha256": "21aaf519c07c9cb54706866dda95f95e1ee0b997a90e6b91896abbde27298504"
+    },
+    {
+      "path": "sdk/ontology/objects/DiagnosticResult.ts",
+      "sha256": "0731731ac108bd95879b6399c62b26b94c7aed5fea2879e2927f19cd72f87d5d"
+    },
+    {
+      "path": "sdk/ontology/objects/OutcomeFollowup.ts",
+      "sha256": "ef188aa757a62960083efb4a3762314e16c2dc34453a83107b26ed8d68922d5c"
+    },
+    {
+      "path": "sdk/ontology/objects/RhinitisIntake.ts",
+      "sha256": "9b721bcf256c2e968c9295810b99ac0b27429a5db7a1344b6650d7e9947866db"
+    },
+    {
+      "path": "sdk/ontology/objects/TreatmentPlan.ts",
+      "sha256": "7a6e88263cdc7fd9b95af898583fa8f2ef5e6bf091e92b71d036f0833ef21f2a"
+    },
+    {
+      "path": "sdk/ontology/objects/TriageVerdict.ts",
+      "sha256": "07a2a726c481b13cbf5dc56dc7c7554d9c3bede7f3b743429f6fc7260281428d"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
