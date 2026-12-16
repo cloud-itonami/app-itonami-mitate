@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RhinitisIntake } from './RhinitisIntake.js';
-import type { DiagnosticOrder } from './DiagnosticOrder.js';
+import type { DiagnosticResult } from './DiagnosticResult.js';
+import type { TreatmentPlan } from './TreatmentPlan.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +18,40 @@ import type {
 
 export namespace TriageVerdict {
   export type PropertyKeys =
-    | 'conditionCode'
+    | 'canonicalTargetId'
+    | 'conditionClassification'
     | 'confidenceScore'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'escalationRequired'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isEmergencyEscalation'
-    | 'triageTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'routingPath'
     | 'updatedAt'
-    | 'urgencyLevel'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verdictTimestamp';
 
   export interface Links {
-    readonly diagnosticOrders: DiagnosticOrder.ObjectSet;
-    readonly intakeRecords: $SingleLinkAccessor<RhinitisIntake>;
+    readonly sourceResult: $SingleLinkAccessor<DiagnosticResult>;
+    readonly treatmentPlans: TreatmentPlan.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConditionCode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly conditionCode: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConditionClassification'
+     */
+    readonly conditionClassification: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,6 +79,12 @@ export namespace TriageVerdict {
     /**
      *   property status: active
      *
+     *   display name: 'EscalationRequired'
+     */
+    readonly escalationRequired: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -82,15 +97,21 @@ export namespace TriageVerdict {
     /**
      *   property status: active
      *
-     *   display name: 'IsEmergencyEscalation'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isEmergencyEscalation: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TriageTimestamp'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly triageTimestamp: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RoutingPath'
+     */
+    readonly routingPath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,15 +121,15 @@ export namespace TriageVerdict {
     /**
      *   property status: active
      *
-     *   display name: 'UrgencyLevel'
-     */
-    readonly urgencyLevel: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerdictTimestamp'
+     */
+    readonly verdictTimestamp: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +160,7 @@ export interface TriageVerdict extends $ObjectTypeDefinition {
     strictProps: TriageVerdict.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TriageVerdict';
-    description: 'Triage decision record that classifies the rhinitis presentation into one of the five condition sub-ADRs or flags for emergency escalation.';
+    description: 'Clinical triage decision issued by the mitate actor determining routing path, urgency, and condition classification.';
     displayName: 'Triage Verdict';
     icon: {
       type: 'blueprint';
@@ -148,14 +169,14 @@ export interface TriageVerdict extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      diagnosticOrders: $ObjectMetadata.Link<DiagnosticOrder, true>;
-      intakeRecords: $ObjectMetadata.Link<RhinitisIntake, false>;
+      sourceResult: $ObjectMetadata.Link<DiagnosticResult, false>;
+      treatmentPlans: $ObjectMetadata.Link<TreatmentPlan, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +185,15 @@ export interface TriageVerdict extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConditionCode'
+       *   display name: 'CanonicalTargetId'
        */
-      conditionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConditionClassification'
+       */
+      conditionClassification: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,6 +221,12 @@ export interface TriageVerdict extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EscalationRequired'
+       */
+      escalationRequired: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -206,15 +239,21 @@ export interface TriageVerdict extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEmergencyEscalation'
+       *   display name: 'OntologyVerificationState'
        */
-      isEmergencyEscalation: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TriageTimestamp'
+       *   display name: 'RepositoryAnchorId'
        */
-      triageTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RoutingPath'
+       */
+      routingPath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,15 +263,15 @@ export interface TriageVerdict extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'UrgencyLevel'
-       */
-      urgencyLevel: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerdictTimestamp'
+       */
+      verdictTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.TriageVerdict';
     status: 'ACTIVE';

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TriageVerdict } from './TriageVerdict.js';
+import type { RhinitisIntake } from './RhinitisIntake.js';
 import type { DiagnosticResult } from './DiagnosticResult.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,24 +18,32 @@ import type {
 
 export namespace DiagnosticOrder {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'estimatedTurnaroundHours'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isUrgent'
+    | 'ontologyVerificationState'
     | 'orderTimestamp'
-    | 'testCategory'
+    | 'repositoryAnchorId'
+    | 'testPanelCode'
     | 'updatedAt'
+    | 'urgencyLevel'
     | 'validationDigest';
 
   export interface Links {
-    readonly diagnosticResults: DiagnosticResult.ObjectSet;
-    readonly triageVerdict: $SingleLinkAccessor<TriageVerdict>;
+    readonly intakeRecord: $SingleLinkAccessor<RhinitisIntake>;
+    readonly results: DiagnosticResult.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,12 +65,6 @@ export namespace DiagnosticOrder {
     /**
      *   property status: active
      *
-     *   display name: 'EstimatedTurnaroundHours'
-     */
-    readonly estimatedTurnaroundHours: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -75,9 +77,9 @@ export namespace DiagnosticOrder {
     /**
      *   property status: active
      *
-     *   display name: 'IsUrgent'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isUrgent: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,15 +89,27 @@ export namespace DiagnosticOrder {
     /**
      *   property status: active
      *
-     *   display name: 'TestCategory'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly testCategory: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TestPanelCode'
+     */
+    readonly testPanelCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UrgencyLevel'
+     */
+    readonly urgencyLevel: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +146,7 @@ export interface DiagnosticOrder extends $ObjectTypeDefinition {
     strictProps: DiagnosticOrder.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DiagnosticOrder';
-    description: 'Diagnostic order record specifying imaging, lab, or functional tests required to confirm or rule out a diagnosed condition.';
+    description: 'Order placed by the mitate actor to request specific diagnostic tests based on triage verdict and condition sub-ADR.';
     displayName: 'Diagnostic Order';
     icon: {
       type: 'blueprint';
@@ -141,19 +155,25 @@ export interface DiagnosticOrder extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      diagnosticResults: $ObjectMetadata.Link<DiagnosticResult, true>;
-      triageVerdict: $ObjectMetadata.Link<TriageVerdict, false>;
+      intakeRecord: $ObjectMetadata.Link<RhinitisIntake, false>;
+      results: $ObjectMetadata.Link<DiagnosticResult, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -175,12 +195,6 @@ export interface DiagnosticOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EstimatedTurnaroundHours'
-       */
-      estimatedTurnaroundHours: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -193,9 +207,9 @@ export interface DiagnosticOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsUrgent'
+       *   display name: 'OntologyVerificationState'
        */
-      isUrgent: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,15 +219,27 @@ export interface DiagnosticOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TestCategory'
+       *   display name: 'RepositoryAnchorId'
        */
-      testCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TestPanelCode'
+       */
+      testPanelCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UrgencyLevel'
+       */
+      urgencyLevel: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

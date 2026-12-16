@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-mitate")
   (:iri-base "https://itonami.cloud/ns/mitate-diagnostic-routing#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :mitate-diagnostic-routing/RhinitisIntake
     (:extends [:kotoba/Resource])
-    (:implements [:mitate-diagnostic-routing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :mitate-diagnostic-routing/entityId)
-    (:required [:mitate-diagnostic-routing/entityId :mitate-diagnostic-routing/symptomOnsetDate :mitate-diagnostic-routing/symptomSeverityScore :mitate-diagnostic-routing/environmentalTriggerList :mitate-diagnostic-routing/priorTreatmentHistory :mitate-diagnostic-routing/intakeTimestamp])
-    (:invariant "symptomOnsetDate and symptomSeverityScore must be non-null before a TriageVerdict can be issued.")
-    (:meaning "Entry gate for rhinitis intake records ensuring required symptom fields are populated before triage routing."))
-
-  (class :mitate-diagnostic-routing/TriageVerdict
-    (:extends [:kotoba/Resource])
-    (:implements [:mitate-diagnostic-routing/DomainGovernedArtifact])
-    (:primary-key :mitate-diagnostic-routing/entityId)
-    (:required [:mitate-diagnostic-routing/entityId :mitate-diagnostic-routing/conditionCode :mitate-diagnostic-routing/urgencyLevel :mitate-diagnostic-routing/triageTimestamp :mitate-diagnostic-routing/isEmergencyEscalation :mitate-diagnostic-routing/confidenceScore])
-    (:invariant "conditionCode must match one of C1-ALLERGIC, C2-VASOMOTOR, C3-SINUSITIS, C4-SEPTAL, or C5-MEDICAMENTOSA.")
-    (:meaning "Classifies rhinitis presentations into one of five condition sub-ADRs based on intake data and diagnostic findings."))
+    (:required [:mitate-diagnostic-routing/entityId :mitate-diagnostic-routing/symptomOnset :mitate-diagnostic-routing/conditionCode :mitate-diagnostic-routing/symptomSeverity :mitate-diagnostic-routing/priorTreatmentCount :mitate-diagnostic-routing/consentObtained :mitate-diagnostic-routing/intakeTimestamp])
+    (:invariant "An intake record must have consentObtained=true before any DiagnosticOrder can be placed against it.")
+    (:meaning "Admission gate for rhinitis intake records"))
 
   (class :mitate-diagnostic-routing/DiagnosticOrder
     (:extends [:kotoba/Resource])
-    (:implements [:mitate-diagnostic-routing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :mitate-diagnostic-routing/entityId)
-    (:required [:mitate-diagnostic-routing/entityId :mitate-diagnostic-routing/orderTimestamp :mitate-diagnostic-routing/testCategory :mitate-diagnostic-routing/isUrgent :mitate-diagnostic-routing/estimatedTurnaroundHours])
-    (:invariant "If TriageVerdict.urgencyLevel equals 5 then isEmergencyEscalation must be true.")
-    (:meaning "Guards against missed emergency escalations by enforcing that urgency level 5 always produces an emergencyEscalation record."))
+    (:required [:mitate-diagnostic-routing/entityId :mitate-diagnostic-routing/orderTimestamp :mitate-diagnostic-routing/testPanelCode :mitate-diagnostic-routing/urgencyLevel])
+    (:invariant "A TriageVerdict may only be issued when at least one DiagnosticResult exists for the associated DiagnosticOrder chain.")
+    (:meaning "Invariant enforcing verdict-result coherence"))
 
   (class :mitate-diagnostic-routing/DiagnosticResult
     (:extends [:kotoba/Resource])
-    (:implements [:mitate-diagnostic-routing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :mitate-diagnostic-routing/entityId)
-    (:required [:mitate-diagnostic-routing/entityId :mitate-diagnostic-routing/resultTimestamp :mitate-diagnostic-routing/clinicalFindings :mitate-diagnostic-routing/measurementValue :mitate-diagnostic-routing/isAbnormal])
-    (:invariant "TreatmentPlan cannot be created unless all associated DiagnosticOrders have corresponding DiagnosticResults.")
-    (:meaning "Enforces review completeness before a treatment plan is finalized, requiring all diagnostic results to be logged."))
+    (:required [:mitate-diagnostic-routing/entityId :mitate-diagnostic-routing/resultTimestamp :mitate-diagnostic-routing/biomarkerValue :mitate-diagnostic-routing/findingsSummary :mitate-diagnostic-routing/isAbnormal])
+    (:invariant "If silenMitateReviewRequired=true on a TreatmentPlan, no OutcomeFollowup may be recorded until the review is completed.")
+    (:meaning "Silen mitate review admission control"))
+
+  (class :mitate-diagnostic-routing/TriageVerdict
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mitate-diagnostic-routing/entityId)
+    (:required [:mitate-diagnostic-routing/entityId :mitate-diagnostic-routing/verdictTimestamp :mitate-diagnostic-routing/routingPath :mitate-diagnostic-routing/conditionClassification :mitate-diagnostic-routing/escalationRequired :mitate-diagnostic-routing/confidenceScore])
+    (:invariant "All DiagnosticOrders must have egressPermitted=false unless an explicit emergency escalation has been authorized.")
+    (:meaning "Green-Cross ADR-2608130100 egress boundary"))
 
   (class :mitate-diagnostic-routing/TreatmentPlan
     (:extends [:kotoba/Resource])
-    (:implements [:mitate-diagnostic-routing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :mitate-diagnostic-routing/entityId)
-    (:required [:mitate-diagnostic-routing/entityId :mitate-diagnostic-routing/planTimestamp :mitate-diagnostic-routing/treatmentModality :mitate-diagnostic-routing/expectedDurationDays :mitate-diagnostic-routing/isReferredToSpecialist])
-    (:invariant "If OutcomeFollowup.requiresEscalation is true then a new TriageVerdict with urgencyLevel >= 4 must be created.")
-    (:meaning "Triggers re-triage or emergency escalation when follow-up indicates treatment failure or deterioration."))
+    (:required [:mitate-diagnostic-routing/entityId :mitate-diagnostic-routing/planTimestamp :mitate-diagnostic-routing/medicationRegimen :mitate-diagnostic-routing/followUpIntervalDays :mitate-diagnostic-routing/silenMitateReviewRequired :mitate-diagnostic-routing/treatmentDurationDays])
+    (:invariant "An OutcomeFollowup with planAdherenceScore < 0.5 must trigger a TreatmentPlan revision before the next follow-up interval.")
+    (:meaning "Treatment adherence quality gate"))
 
   (class :mitate-diagnostic-routing/OutcomeFollowup
     (:extends [:kotoba/Resource])
-    (:implements [:mitate-diagnostic-routing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :mitate-diagnostic-routing/entityId)
-    (:required [:mitate-diagnostic-routing/entityId :mitate-diagnostic-routing/followupTimestamp :mitate-diagnostic-routing/symptomImprovementScore :mitate-diagnostic-routing/treatmentAdherenceScore :mitate-diagnostic-routing/requiresEscalation])
+    (:required [:mitate-diagnostic-routing/entityId :mitate-diagnostic-routing/followupTimestamp :mitate-diagnostic-routing/symptomResolutionScore :mitate-diagnostic-routing/adverseEventOccurred :mitate-diagnostic-routing/outcomeNotes :mitate-diagnostic-routing/planAdherenceScore])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "Follow-up record tracking patient outcomes after treatment initiation, including symptom trajectory and adherence assessment."))
+    (:meaning "Post-treatment follow-up record tracking patient outcomes, symptom resolution, and whether the treatment plan achieved its goals."))
 
-  (relation :mitate-diagnostic-routing/intakeToTriage
+  (relation :mitate-diagnostic-routing/intakeHasDiagnosticOrder
     (:from :mitate-diagnostic-routing/RhinitisIntake)
-    (:to :mitate-diagnostic-routing/TriageVerdict)
-    (:foreign-key :mitate-diagnostic-routing/entityId))
-
-  (relation :mitate-diagnostic-routing/triageToDiagnosticOrder
-    (:from :mitate-diagnostic-routing/TriageVerdict)
     (:to :mitate-diagnostic-routing/DiagnosticOrder)
     (:foreign-key :mitate-diagnostic-routing/entityId))
 
-  (relation :mitate-diagnostic-routing/diagnosticOrderToResult
+  (relation :mitate-diagnostic-routing/diagnosticOrderYieldsResult
     (:from :mitate-diagnostic-routing/DiagnosticOrder)
     (:to :mitate-diagnostic-routing/DiagnosticResult)
     (:foreign-key :mitate-diagnostic-routing/entityId))
 
-  (relation :mitate-diagnostic-routing/resultToTreatmentPlan
+  (relation :mitate-diagnostic-routing/diagnosticResultInformsVerdict
     (:from :mitate-diagnostic-routing/DiagnosticResult)
+    (:to :mitate-diagnostic-routing/TriageVerdict)
+    (:foreign-key :mitate-diagnostic-routing/entityId))
+
+  (relation :mitate-diagnostic-routing/triageVerdictDrivesTreatment
+    (:from :mitate-diagnostic-routing/TriageVerdict)
     (:to :mitate-diagnostic-routing/TreatmentPlan)
     (:foreign-key :mitate-diagnostic-routing/entityId))
 
-  (relation :mitate-diagnostic-routing/treatmentPlanToFollowup
+  (relation :mitate-diagnostic-routing/treatmentPlanTracksOutcome
     (:from :mitate-diagnostic-routing/TreatmentPlan)
     (:to :mitate-diagnostic-routing/OutcomeFollowup)
     (:foreign-key :mitate-diagnostic-routing/entityId))
+
+  (cross-relation :mitate-diagnostic-routing/mitateDiagnosticRoutingToRepositoryAnchor
+    (:from :mitate-diagnostic-routing/RhinitisIntake)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :mitate-diagnostic-routing/repositoryAnchorId))
+
+  (cross-relation :mitate-diagnostic-routing/mitateDiagnosticRoutingToCanonicalParent
+    (:from :mitate-diagnostic-routing/RhinitisIntake)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :mitate-diagnostic-routing/canonicalTargetId))
 
   (action :mitate-diagnostic-routing/record-rhinitis-intake
     (:target :mitate-diagnostic-routing/RhinitisIntake)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a new rhinitis intake record capturing patient symptom profile and environmental triggers."))
-
-  (action :mitate-diagnostic-routing/issue-triage-verdict
-    (:target :mitate-diagnostic-routing/TriageVerdict)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Classify a rhinitis presentation into one of the five condition sub-ADRs and assign urgency level."))
+    (:meaning "Creates a new RhinitisIntake record capturing patient symptom profile, condition code, and consent status for the mitate diagnostic routing pipeline."))
 
   (action :mitate-diagnostic-routing/place-diagnostic-order
     (:target :mitate-diagnostic-routing/DiagnosticOrder)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Order diagnostic tests (imaging, lab, allergen panel) to confirm or rule out a triaged condition."))
+    (:meaning "Issues a diagnostic order linked to a triage verdict, specifying the test panel and urgency level under the governed execution mode."))
 
   (action :mitate-diagnostic-routing/log-diagnostic-result
     (:target :mitate-diagnostic-routing/DiagnosticResult)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record the outcome of a completed diagnostic test including clinical findings and measurements."))
+    (:meaning "Records a diagnostic result including biomarker values and findings summary, binding the validation digest for execution-mode admission."))
+
+  (action :mitate-diagnostic-routing/issue-triage-verdict
+    (:target :mitate-diagnostic-routing/TriageVerdict)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Issues a triage verdict that classifies the patient condition, determines routing path, and flags whether emergency escalation is required."))
 
   (action :mitate-diagnostic-routing/create-treatment-plan
     (:target :mitate-diagnostic-routing/TreatmentPlan)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Formulate a treatment plan based on diagnostic results and condition-specific sub-ADR guidelines."))
+    (:meaning "Generates a treatment plan with medication regimen, follow-up intervals, and optional Silen mitate review requirement based on the triage verdict."))
 
   (action :mitate-diagnostic-routing/record-outcome-followup
     (:target :mitate-diagnostic-routing/OutcomeFollowup)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Track patient outcomes post-treatment including symptom improvement and adherence assessment."))
+    (:meaning "Logs a post-treatment follow-up record tracking symptom resolution, adverse events, and plan adherence for the associated treatment plan."))
 
 )

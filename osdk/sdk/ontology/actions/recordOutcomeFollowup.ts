@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordOutcomeFollowup {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    adverseEventOccurred: {
+      displayName: 'AdverseEventOccurred';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,23 +59,35 @@ export namespace recordOutcomeFollowup {
       nullable: false;
       type: 'string';
     };
-    requiresEscalation: {
-      displayName: 'RequiresEscalation';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    symptomImprovementScore: {
-      displayName: 'SymptomImprovementScore';
+    outcomeNotes: {
+      displayName: 'OutcomeNotes';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    planAdherenceScore: {
+      displayName: 'PlanAdherenceScore';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    symptomResolutionScore: {
+      displayName: 'SymptomResolutionScore';
       multiplicity: false;
       nullable: false;
       type: 'double';
-    };
-    treatmentAdherenceScore: {
-      displayName: 'TreatmentAdherenceScore';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +104,13 @@ export namespace recordOutcomeFollowup {
   };
 
   /**
-   * Track patient outcomes post-treatment including symptom improvement and adherence assessment.
+   * Logs a post-treatment follow-up record tracking symptom resolution, adverse events, and plan adherence for the associated treatment plan.
    */
   export interface Params {
+    readonly adverseEventOccurred: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -95,11 +123,15 @@ export namespace recordOutcomeFollowup {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly requiresEscalation?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly symptomImprovementScore: ActionParam.PrimitiveType<'double'>;
+    readonly outcomeNotes?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly treatmentAdherenceScore: ActionParam.PrimitiveType<'integer'>;
+    readonly planAdherenceScore?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly symptomResolutionScore: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace recordOutcomeFollowup {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Track patient outcomes post-treatment including symptom improvement and adherence assessment.
+     * Logs a post-treatment follow-up record tracking symptom resolution, adverse events, and plan adherence for the associated treatment plan.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordOutcomeFollowup.Params,
@@ -124,28 +156,32 @@ export namespace recordOutcomeFollowup {
 }
 
 /**
- * Track patient outcomes post-treatment including symptom improvement and adherence assessment.
+ * Logs a post-treatment follow-up record tracking symptom resolution, adverse events, and plan adherence for the associated treatment plan.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"boolean">} adverseEventOccurred
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} followupTimestamp
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [requiresEscalation]
- * @param {ActionParam.PrimitiveType<"double">} symptomImprovementScore
- * @param {ActionParam.PrimitiveType<"integer">} treatmentAdherenceScore
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [outcomeNotes]
+ * @param {ActionParam.PrimitiveType<"double">} [planAdherenceScore]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} symptomResolutionScore
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordOutcomeFollowup extends ActionDefinition<recordOutcomeFollowup.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordOutcomeFollowup';
-    description: 'Track patient outcomes post-treatment including symptom improvement and adherence assessment.';
+    description: 'Logs a post-treatment follow-up record tracking symptom resolution, adverse events, and plan adherence for the associated treatment plan.';
     displayName: 'Record Outcome Follow-up';
     modifiedEntities: {
       OutcomeFollowup: {

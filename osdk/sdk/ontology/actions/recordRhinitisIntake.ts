@@ -11,6 +11,24 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordRhinitisIntake {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    conditionCode: {
+      displayName: 'ConditionCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    consentObtained: {
+      displayName: 'ConsentObtained';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -25,12 +43,6 @@ export namespace recordRhinitisIntake {
     };
     entityId: {
       displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    environmentalTriggerList: {
-      displayName: 'EnvironmentalTriggerList';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,20 +65,32 @@ export namespace recordRhinitisIntake {
       nullable: true;
       type: 'timestamp';
     };
-    priorTreatmentHistory: {
-      displayName: 'PriorTreatmentHistory';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    symptomOnsetDate: {
-      displayName: 'SymptomOnsetDate';
+    priorTreatmentCount: {
+      displayName: 'PriorTreatmentCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    symptomOnset: {
+      displayName: 'SymptomOnset';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    symptomSeverityScore: {
-      displayName: 'SymptomSeverityScore';
+    symptomSeverity: {
+      displayName: 'SymptomSeverity';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -86,16 +110,20 @@ export namespace recordRhinitisIntake {
   };
 
   /**
-   * Create a new rhinitis intake record capturing patient symptom profile and environmental triggers.
+   * Creates a new RhinitisIntake record capturing patient symptom profile, condition code, and consent status for the mitate diagnostic routing pipeline.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly conditionCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly consentObtained?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
-
-    readonly environmentalTriggerList: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -103,11 +131,15 @@ export namespace recordRhinitisIntake {
 
     readonly intakeTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly priorTreatmentHistory?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly symptomOnsetDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly priorTreatmentCount?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly symptomSeverityScore: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly symptomOnset: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly symptomSeverity: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace recordRhinitisIntake {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create a new rhinitis intake record capturing patient symptom profile and environmental triggers.
+     * Creates a new RhinitisIntake record capturing patient symptom profile, condition code, and consent status for the mitate diagnostic routing pipeline.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordRhinitisIntake.Params,
@@ -132,29 +164,33 @@ export namespace recordRhinitisIntake {
 }
 
 /**
- * Create a new rhinitis intake record capturing patient symptom profile and environmental triggers.
+ * Creates a new RhinitisIntake record capturing patient symptom profile, condition code, and consent status for the mitate diagnostic routing pipeline.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} conditionCode
+ * @param {ActionParam.PrimitiveType<"boolean">} [consentObtained]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} environmentalTriggerList
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} [intakeTimestamp]
- * @param {ActionParam.PrimitiveType<"boolean">} [priorTreatmentHistory]
- * @param {ActionParam.PrimitiveType<"timestamp">} symptomOnsetDate
- * @param {ActionParam.PrimitiveType<"integer">} symptomSeverityScore
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} [priorTreatmentCount]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} symptomOnset
+ * @param {ActionParam.PrimitiveType<"integer">} symptomSeverity
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordRhinitisIntake extends ActionDefinition<recordRhinitisIntake.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordRhinitisIntake';
-    description: 'Create a new rhinitis intake record capturing patient symptom profile and environmental triggers.';
+    description: 'Creates a new RhinitisIntake record capturing patient symptom profile, condition code, and consent status for the mitate diagnostic routing pipeline.';
     displayName: 'Record Rhinitis Intake';
     modifiedEntities: {
       RhinitisIntake: {

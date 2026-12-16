@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace placeDiagnosticOrder {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -29,12 +35,6 @@ export namespace placeDiagnosticOrder {
       nullable: false;
       type: 'string';
     };
-    estimatedTurnaroundHours: {
-      displayName: 'EstimatedTurnaroundHours';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,11 +47,11 @@ export namespace placeDiagnosticOrder {
       nullable: false;
       type: 'string';
     };
-    isUrgent: {
-      displayName: 'IsUrgent';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'string';
     };
     orderTimestamp: {
       displayName: 'OrderTimestamp';
@@ -59,8 +59,14 @@ export namespace placeDiagnosticOrder {
       nullable: false;
       type: 'timestamp';
     };
-    testCategory: {
-      displayName: 'TestCategory';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    testPanelCode: {
+      displayName: 'TestPanelCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -71,6 +77,12 @@ export namespace placeDiagnosticOrder {
       nullable: true;
       type: 'timestamp';
     };
+    urgencyLevel: {
+      displayName: 'UrgencyLevel';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     validationDigest: {
       displayName: 'ValidationDigest';
       multiplicity: false;
@@ -80,28 +92,32 @@ export namespace placeDiagnosticOrder {
   };
 
   /**
-   * Order diagnostic tests (imaging, lab, allergen panel) to confirm or rule out a triaged condition.
+   * Issues a diagnostic order linked to a triage verdict, specifying the test panel and urgency level under the governed execution mode.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly estimatedTurnaroundHours?: ActionParam.PrimitiveType<'integer'> | null;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isUrgent: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly orderTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly testCategory: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly testPanelCode: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly urgencyLevel: ActionParam.PrimitiveType<'integer'>;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -109,7 +125,7 @@ export namespace placeDiagnosticOrder {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Order diagnostic tests (imaging, lab, allergen panel) to confirm or rule out a triaged condition.
+     * Issues a diagnostic order linked to a triage verdict, specifying the test panel and urgency level under the governed execution mode.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: placeDiagnosticOrder.Params,
@@ -124,28 +140,30 @@ export namespace placeDiagnosticOrder {
 }
 
 /**
- * Order diagnostic tests (imaging, lab, allergen panel) to confirm or rule out a triaged condition.
+ * Issues a diagnostic order linked to a triage verdict, specifying the test panel and urgency level under the governed execution mode.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"integer">} [estimatedTurnaroundHours]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isUrgent
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} orderTimestamp
- * @param {ActionParam.PrimitiveType<"string">} testCategory
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} testPanelCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"integer">} urgencyLevel
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface placeDiagnosticOrder extends ActionDefinition<placeDiagnosticOrder.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'placeDiagnosticOrder';
-    description: 'Order diagnostic tests (imaging, lab, allergen panel) to confirm or rule out a triaged condition.';
+    description: 'Issues a diagnostic order linked to a triage verdict, specifying the test panel and urgency level under the governed execution mode.';
     displayName: 'Place Diagnostic Order';
     modifiedEntities: {
       DiagnosticOrder: {

@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace issueTriageVerdict {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    conditionCode: {
-      displayName: 'ConditionCode';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    conditionClassification: {
+      displayName: 'ConditionClassification';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -41,6 +47,12 @@ export namespace issueTriageVerdict {
       nullable: false;
       type: 'string';
     };
+    escalationRequired: {
+      displayName: 'EscalationRequired';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,17 +65,23 @@ export namespace issueTriageVerdict {
       nullable: false;
       type: 'string';
     };
-    isEmergencyEscalation: {
-      displayName: 'IsEmergencyEscalation';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    triageTimestamp: {
-      displayName: 'TriageTimestamp';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    routingPath: {
+      displayName: 'RoutingPath';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -71,25 +89,27 @@ export namespace issueTriageVerdict {
       nullable: true;
       type: 'timestamp';
     };
-    urgencyLevel: {
-      displayName: 'UrgencyLevel';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
     validationDigest: {
       displayName: 'ValidationDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
+    verdictTimestamp: {
+      displayName: 'VerdictTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
   };
 
   /**
-   * Classify a rhinitis presentation into one of the five condition sub-ADRs and assign urgency level.
+   * Issues a triage verdict that classifies the patient condition, determines routing path, and flags whether emergency escalation is required.
    */
   export interface Params {
-    readonly conditionCode: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly conditionClassification: ActionParam.PrimitiveType<'string'>;
 
     readonly confidenceScore?: ActionParam.PrimitiveType<'double'> | null;
 
@@ -99,25 +119,29 @@ export namespace issueTriageVerdict {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
+    readonly escalationRequired?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isEmergencyEscalation?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly triageTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly routingPath: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly urgencyLevel: ActionParam.PrimitiveType<'integer'>;
-
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verdictTimestamp: ActionParam.PrimitiveType<'timestamp'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Classify a rhinitis presentation into one of the five condition sub-ADRs and assign urgency level.
+     * Issues a triage verdict that classifies the patient condition, determines routing path, and flags whether emergency escalation is required.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: issueTriageVerdict.Params,
@@ -132,29 +156,32 @@ export namespace issueTriageVerdict {
 }
 
 /**
- * Classify a rhinitis presentation into one of the five condition sub-ADRs and assign urgency level.
+ * Issues a triage verdict that classifies the patient condition, determines routing path, and flags whether emergency escalation is required.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} conditionCode
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} conditionClassification
  * @param {ActionParam.PrimitiveType<"double">} [confidenceScore]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"boolean">} [escalationRequired]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isEmergencyEscalation]
- * @param {ActionParam.PrimitiveType<"timestamp">} triageTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} routingPath
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
- * @param {ActionParam.PrimitiveType<"integer">} urgencyLevel
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} verdictTimestamp
  */
 export interface issueTriageVerdict extends ActionDefinition<issueTriageVerdict.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'issueTriageVerdict';
-    description: 'Classify a rhinitis presentation into one of the five condition sub-ADRs and assign urgency level.';
+    description: 'Issues a triage verdict that classifies the patient condition, determines routing path, and flags whether emergency escalation is required.';
     displayName: 'Issue Triage Verdict';
     modifiedEntities: {
       TriageVerdict: {

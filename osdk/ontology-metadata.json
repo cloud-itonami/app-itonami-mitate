@@ -2,7 +2,7 @@
   "actionTypes": {
     "create-treatment-plan": {
       "apiName": "create-treatment-plan",
-      "description": "Formulate a treatment plan based on diagnostic results and condition-specific sub-ADR guidelines.",
+      "description": "Generates a treatment plan with medication regimen, follow-up intervals, and optional Silen mitate review requirement based on the triage verdict.",
       "displayName": "Create Treatment Plan",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -65,12 +74,12 @@
             }
           }
         },
-        "expectedDurationDays": {
+        "followUpIntervalDays": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "ExpectedDurationDays",
+          "displayName": "FollowUpIntervalDays",
           "required": true,
           "typeClasses": []
         },
@@ -109,12 +118,21 @@
             }
           }
         },
-        "isReferredToSpecialist": {
+        "medicationRegimen": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsReferredToSpecialist",
+          "displayName": "MedicationRegimen",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -127,13 +145,31 @@
           "required": true,
           "typeClasses": []
         },
-        "treatmentModality": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TreatmentModality",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "silenMitateReviewRequired": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "SilenMitateReviewRequired",
+          "required": false,
+          "typeClasses": []
+        },
+        "treatmentDurationDays": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TreatmentDurationDays",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -160,7 +196,7 @@
     },
     "issue-triage-verdict": {
       "apiName": "issue-triage-verdict",
-      "description": "Classify a rhinitis presentation into one of the five condition sub-ADRs and assign urgency level.",
+      "description": "Issues a triage verdict that classifies the patient condition, determines routing path, and flags whether emergency escalation is required.",
       "displayName": "Issue Triage Verdict",
       "operations": [
         {
@@ -169,12 +205,21 @@
         }
       ],
       "parameters": {
-        "conditionCode": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ConditionCode",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "conditionClassification": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ConditionClassification",
           "required": true,
           "typeClasses": []
         },
@@ -214,6 +259,15 @@
           "required": true,
           "typeClasses": []
         },
+        "escalationRequired": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EscalationRequired",
+          "required": false,
+          "typeClasses": []
+        },
         "executionMode": {
           "dataType": {
             "type": "string"
@@ -276,21 +330,30 @@
             }
           }
         },
-        "isEmergencyEscalation": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsEmergencyEscalation",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "triageTimestamp": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "TriageTimestamp",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "routingPath": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RoutingPath",
           "required": true,
           "typeClasses": []
         },
@@ -303,21 +366,21 @@
           "required": false,
           "typeClasses": []
         },
-        "urgencyLevel": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "UrgencyLevel",
-          "required": true,
-          "typeClasses": []
-        },
         "validationDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "verdictTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "VerdictTimestamp",
           "required": true,
           "typeClasses": []
         }
@@ -327,7 +390,7 @@
     },
     "log-diagnostic-result": {
       "apiName": "log-diagnostic-result",
-      "description": "Record the outcome of a completed diagnostic test including clinical findings and measurements.",
+      "description": "Records a diagnostic result including biomarker values and findings summary, binding the validation digest for execution-mode admission.",
       "displayName": "Log Diagnostic Result",
       "operations": [
         {
@@ -336,13 +399,22 @@
         }
       ],
       "parameters": {
-        "clinicalFindings": {
+        "biomarkerValue": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "BiomarkerValue",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ClinicalFindings",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -398,6 +470,15 @@
               }
             }
           }
+        },
+        "findingsSummary": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FindingsSummary",
+          "required": true,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -443,13 +524,22 @@
           "required": false,
           "typeClasses": []
         },
-        "measurementValue": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "MeasurementValue",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "resultTimestamp": {
@@ -485,7 +575,7 @@
     },
     "place-diagnostic-order": {
       "apiName": "place-diagnostic-order",
-      "description": "Order diagnostic tests (imaging, lab, allergen panel) to confirm or rule out a triaged condition.",
+      "description": "Issues a diagnostic order linked to a triage verdict, specifying the test panel and urgency level under the governed execution mode.",
       "displayName": "Place Diagnostic Order",
       "operations": [
         {
@@ -494,6 +584,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -519,15 +618,6 @@
           "description": "",
           "displayName": "EntityId",
           "required": true,
-          "typeClasses": []
-        },
-        "estimatedTurnaroundHours": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "EstimatedTurnaroundHours",
-          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -592,13 +682,13 @@
             }
           }
         },
-        "isUrgent": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsUrgent",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "orderTimestamp": {
@@ -610,12 +700,21 @@
           "required": true,
           "typeClasses": []
         },
-        "testCategory": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TestCategory",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "testPanelCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TestPanelCode",
           "required": true,
           "typeClasses": []
         },
@@ -626,6 +725,15 @@
           "description": "",
           "displayName": "UpdatedAt",
           "required": false,
+          "typeClasses": []
+        },
+        "urgencyLevel": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "UrgencyLevel",
+          "required": true,
           "typeClasses": []
         },
         "validationDigest": {
@@ -643,7 +751,7 @@
     },
     "record-outcome-followup": {
       "apiName": "record-outcome-followup",
-      "description": "Track patient outcomes post-treatment including symptom improvement and adherence assessment.",
+      "description": "Logs a post-treatment follow-up record tracking symptom resolution, adverse events, and plan adherence for the associated treatment plan.",
       "displayName": "Record Outcome Follow-up",
       "operations": [
         {
@@ -652,6 +760,24 @@
         }
       ],
       "parameters": {
+        "adverseEventOccurred": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "AdverseEventOccurred",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -750,30 +876,48 @@
             }
           }
         },
-        "requiresEscalation": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RequiresEscalation",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "symptomImprovementScore": {
+        "outcomeNotes": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OutcomeNotes",
+          "required": false,
+          "typeClasses": []
+        },
+        "planAdherenceScore": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "SymptomImprovementScore",
-          "required": true,
+          "displayName": "PlanAdherenceScore",
+          "required": false,
           "typeClasses": []
         },
-        "treatmentAdherenceScore": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "TreatmentAdherenceScore",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "symptomResolutionScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "SymptomResolutionScore",
           "required": true,
           "typeClasses": []
         },
@@ -801,7 +945,7 @@
     },
     "record-rhinitis-intake": {
       "apiName": "record-rhinitis-intake",
-      "description": "Create a new rhinitis intake record capturing patient symptom profile and environmental triggers.",
+      "description": "Creates a new RhinitisIntake record capturing patient symptom profile, condition code, and consent status for the mitate diagnostic routing pipeline.",
       "displayName": "Record Rhinitis Intake",
       "operations": [
         {
@@ -810,6 +954,33 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "conditionCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ConditionCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "consentObtained": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ConsentObtained",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -834,15 +1005,6 @@
           },
           "description": "",
           "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "environmentalTriggerList": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EnvironmentalTriggerList",
           "required": true,
           "typeClasses": []
         },
@@ -917,30 +1079,48 @@
           "required": false,
           "typeClasses": []
         },
-        "priorTreatmentHistory": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "PriorTreatmentHistory",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "symptomOnsetDate": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "SymptomOnsetDate",
-          "required": true,
-          "typeClasses": []
-        },
-        "symptomSeverityScore": {
+        "priorTreatmentCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "SymptomSeverityScore",
+          "displayName": "PriorTreatmentCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "symptomOnset": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SymptomOnset",
+          "required": true,
+          "typeClasses": []
+        },
+        "symptomSeverity": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "SymptomSeverity",
           "required": true,
           "typeClasses": []
         },
@@ -969,117 +1149,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-mitate under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "DiagnosticOrder": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1088,19 +1260,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "triageVerdict",
+          "apiName": "intakeRecord",
           "cardinality": "ONE",
-          "displayName": "triageVerdict",
+          "displayName": "intakeRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.TriageVerdict.triage-to-diagnostic-order.DiagnosticOrder",
-          "objectTypeApiName": "TriageVerdict",
+          "linkTypeRid": "ri.RhinitisIntake.intake-has-diagnostic-order.DiagnosticOrder",
+          "objectTypeApiName": "RhinitisIntake",
           "status": "ACTIVE"
         },
         {
-          "apiName": "diagnosticResults",
+          "apiName": "results",
           "cardinality": "MANY",
-          "displayName": "diagnosticResults",
-          "linkTypeRid": "ri.DiagnosticOrder.diagnostic-order-to-result.DiagnosticResult",
+          "displayName": "results",
+          "linkTypeRid": "ri.DiagnosticOrder.diagnostic-order-yields-result.DiagnosticResult",
           "objectTypeApiName": "DiagnosticResult",
           "status": "ACTIVE"
         }
@@ -1109,7 +1281,7 @@
         "aliases": [],
         "apiName": "DiagnosticOrder",
         "datasources": [],
-        "description": "Diagnostic order record specifying imaging, lab, or functional tests required to confirm or rule out a diagnosed condition.",
+        "description": "Order placed by the mitate actor to request specific diagnostic tests based on triage verdict and condition sub-ADR.",
         "displayName": "Diagnostic Order",
         "icon": {
           "color": "#2D72D2",
@@ -1119,6 +1291,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DiagnosticOrder.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1155,18 +1339,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "estimatedTurnaroundHours": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "EstimatedTurnaroundHours",
-            "rid": "ri.DiagnosticOrder.estimatedTurnaroundHours",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1191,12 +1363,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isUrgent": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsUrgent",
-            "rid": "ri.DiagnosticOrder.isUrgent",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DiagnosticOrder.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1215,12 +1387,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "testCategory": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TestCategory",
-            "rid": "ri.DiagnosticOrder.testCategory",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DiagnosticOrder.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "testPanelCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TestPanelCode",
+            "rid": "ri.DiagnosticOrder.testPanelCode",
             "status": {
               "type": "active"
             },
@@ -1233,6 +1417,18 @@
             },
             "displayName": "UpdatedAt",
             "rid": "ri.DiagnosticOrder.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "urgencyLevel": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "UrgencyLevel",
+            "rid": "ri.DiagnosticOrder.urgencyLevel",
             "status": {
               "type": "active"
             },
@@ -1261,7 +1457,7 @@
     "DiagnosticResult": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1270,20 +1466,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "diagnosticOrder",
+          "apiName": "sourceOrder",
           "cardinality": "ONE",
-          "displayName": "diagnosticOrder",
+          "displayName": "sourceOrder",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DiagnosticOrder.diagnostic-order-to-result.DiagnosticResult",
+          "linkTypeRid": "ri.DiagnosticOrder.diagnostic-order-yields-result.DiagnosticResult",
           "objectTypeApiName": "DiagnosticOrder",
           "status": "ACTIVE"
         },
         {
-          "apiName": "treatmentPlans",
+          "apiName": "informedVerdicts",
           "cardinality": "MANY",
-          "displayName": "treatmentPlans",
-          "linkTypeRid": "ri.DiagnosticResult.result-to-treatment-plan.TreatmentPlan",
-          "objectTypeApiName": "TreatmentPlan",
+          "displayName": "informedVerdicts",
+          "linkTypeRid": "ri.DiagnosticResult.diagnostic-result-informs-verdict.TriageVerdict",
+          "objectTypeApiName": "TriageVerdict",
           "status": "ACTIVE"
         }
       ],
@@ -1291,7 +1487,7 @@
         "aliases": [],
         "apiName": "DiagnosticResult",
         "datasources": [],
-        "description": "Result record from a completed diagnostic test, including findings, measurements, and clinical interpretation.",
+        "description": "Result record returned from diagnostic testing, containing findings, biomarker values, and clinician interpretation.",
         "displayName": "Diagnostic Result",
         "icon": {
           "color": "#2D72D2",
@@ -1301,12 +1497,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "clinicalFindings": {
+          "biomarkerValue": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "BiomarkerValue",
+            "rid": "ri.DiagnosticResult.biomarkerValue",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ClinicalFindings",
-            "rid": "ri.DiagnosticResult.clinicalFindings",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DiagnosticResult.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1361,6 +1569,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "findingsSummary": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FindingsSummary",
+            "rid": "ri.DiagnosticResult.findingsSummary",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1385,12 +1605,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "measurementValue": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "MeasurementValue",
-            "rid": "ri.DiagnosticResult.measurementValue",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DiagnosticResult.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DiagnosticResult.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1443,7 +1675,7 @@
     "OutcomeFollowup": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1452,11 +1684,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "treatmentPlan",
+          "apiName": "trackedPlan",
           "cardinality": "ONE",
-          "displayName": "treatmentPlan",
+          "displayName": "trackedPlan",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.TreatmentPlan.treatment-plan-to-followup.OutcomeFollowup",
+          "linkTypeRid": "ri.TreatmentPlan.treatment-plan-tracks-outcome.OutcomeFollowup",
           "objectTypeApiName": "TreatmentPlan",
           "status": "ACTIVE"
         }
@@ -1465,8 +1697,8 @@
         "aliases": [],
         "apiName": "OutcomeFollowup",
         "datasources": [],
-        "description": "Follow-up record tracking patient outcomes after treatment initiation, including symptom trajectory and adherence assessment.",
-        "displayName": "Outcome Follow-up",
+        "description": "Post-treatment follow-up record tracking patient outcomes, symptom resolution, and whether the treatment plan achieved its goals.",
+        "displayName": "Outcome Follow-up Record",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1475,6 +1707,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "adverseEventOccurred": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "AdverseEventOccurred",
+            "rid": "ri.OutcomeFollowup.adverseEventOccurred",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OutcomeFollowup.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1547,36 +1803,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requiresEscalation": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "RequiresEscalation",
-            "rid": "ri.OutcomeFollowup.requiresEscalation",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OutcomeFollowup.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "symptomImprovementScore": {
+          "outcomeNotes": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OutcomeNotes",
+            "rid": "ri.OutcomeFollowup.outcomeNotes",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "planAdherenceScore": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "SymptomImprovementScore",
-            "rid": "ri.OutcomeFollowup.symptomImprovementScore",
+            "displayName": "PlanAdherenceScore",
+            "rid": "ri.OutcomeFollowup.planAdherenceScore",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "treatmentAdherenceScore": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "TreatmentAdherenceScore",
-            "rid": "ri.OutcomeFollowup.treatmentAdherenceScore",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OutcomeFollowup.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "symptomResolutionScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "SymptomResolutionScore",
+            "rid": "ri.OutcomeFollowup.symptomResolutionScore",
             "status": {
               "type": "active"
             },
@@ -1617,7 +1897,7 @@
     "RhinitisIntake": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1626,11 +1906,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "triageVerdicts",
+          "apiName": "diagnosticOrders",
           "cardinality": "MANY",
-          "displayName": "triageVerdicts",
-          "linkTypeRid": "ri.RhinitisIntake.intake-to-triage.TriageVerdict",
-          "objectTypeApiName": "TriageVerdict",
+          "displayName": "diagnosticOrders",
+          "linkTypeRid": "ri.RhinitisIntake.intake-has-diagnostic-order.DiagnosticOrder",
+          "objectTypeApiName": "DiagnosticOrder",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.mitate-diagnostic-routing-to-repository-anchor.RhinitisIntake",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.mitate-diagnostic-routing-to-canonical-parent.RhinitisIntake",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1638,7 +1936,7 @@
         "aliases": [],
         "apiName": "RhinitisIntake",
         "datasources": [],
-        "description": "Initial patient intake record capturing symptom profile, duration, and environmental triggers for a rhinitis presentation.",
+        "description": "Initial patient intake record capturing symptom profile, duration, and prior-treatment history for one of the five mitate conditions.",
         "displayName": "Rhinitis Intake Record",
         "icon": {
           "color": "#2D72D2",
@@ -1648,6 +1946,42 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RhinitisIntake.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "conditionCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ConditionCode",
+            "rid": "ri.RhinitisIntake.conditionCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "consentObtained": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ConsentObtained",
+            "rid": "ri.RhinitisIntake.consentObtained",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1678,18 +2012,6 @@
             },
             "displayName": "EntityId",
             "rid": "ri.RhinitisIntake.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "environmentalTriggerList": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EnvironmentalTriggerList",
-            "rid": "ri.RhinitisIntake.environmentalTriggerList",
             "status": {
               "type": "active"
             },
@@ -1732,36 +2054,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "priorTreatmentHistory": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "PriorTreatmentHistory",
-            "rid": "ri.RhinitisIntake.priorTreatmentHistory",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RhinitisIntake.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "symptomOnsetDate": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "SymptomOnsetDate",
-            "rid": "ri.RhinitisIntake.symptomOnsetDate",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "symptomSeverityScore": {
+          "priorTreatmentCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "SymptomSeverityScore",
-            "rid": "ri.RhinitisIntake.symptomSeverityScore",
+            "displayName": "PriorTreatmentCount",
+            "rid": "ri.RhinitisIntake.priorTreatmentCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RhinitisIntake.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "symptomOnset": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SymptomOnset",
+            "rid": "ri.RhinitisIntake.symptomOnset",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "symptomSeverity": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SymptomSeverity",
+            "rid": "ri.RhinitisIntake.symptomSeverity",
             "status": {
               "type": "active"
             },
@@ -1802,7 +2148,7 @@
     "TreatmentPlan": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1811,19 +2157,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "diagnosticResult",
+          "apiName": "drivingVerdict",
           "cardinality": "ONE",
-          "displayName": "diagnosticResult",
+          "displayName": "drivingVerdict",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DiagnosticResult.result-to-treatment-plan.TreatmentPlan",
-          "objectTypeApiName": "DiagnosticResult",
+          "linkTypeRid": "ri.TriageVerdict.triage-verdict-drives-treatment.TreatmentPlan",
+          "objectTypeApiName": "TriageVerdict",
           "status": "ACTIVE"
         },
         {
-          "apiName": "outcomeFollowups",
+          "apiName": "followupRecords",
           "cardinality": "MANY",
-          "displayName": "outcomeFollowups",
-          "linkTypeRid": "ri.TreatmentPlan.treatment-plan-to-followup.OutcomeFollowup",
+          "displayName": "followupRecords",
+          "linkTypeRid": "ri.TreatmentPlan.treatment-plan-tracks-outcome.OutcomeFollowup",
           "objectTypeApiName": "OutcomeFollowup",
           "status": "ACTIVE"
         }
@@ -1832,7 +2178,7 @@
         "aliases": [],
         "apiName": "TreatmentPlan",
         "datasources": [],
-        "description": "Treatment plan record outlining pharmacological, surgical, or behavioral interventions prescribed for the diagnosed condition.",
+        "description": "Treatment plan generated by the mitate actor specifying therapeutic interventions, medication regimens, and follow-up intervals.",
         "displayName": "Treatment Plan",
         "icon": {
           "color": "#2D72D2",
@@ -1842,6 +2188,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TreatmentPlan.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1890,12 +2248,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "expectedDurationDays": {
+          "followUpIntervalDays": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "ExpectedDurationDays",
-            "rid": "ri.TreatmentPlan.expectedDurationDays",
+            "displayName": "FollowUpIntervalDays",
+            "rid": "ri.TreatmentPlan.followUpIntervalDays",
             "status": {
               "type": "active"
             },
@@ -1914,12 +2272,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isReferredToSpecialist": {
+          "medicationRegimen": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsReferredToSpecialist",
-            "rid": "ri.TreatmentPlan.isReferredToSpecialist",
+            "displayName": "MedicationRegimen",
+            "rid": "ri.TreatmentPlan.medicationRegimen",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TreatmentPlan.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1938,12 +2308,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "treatmentModality": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TreatmentModality",
-            "rid": "ri.TreatmentPlan.treatmentModality",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TreatmentPlan.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "silenMitateReviewRequired": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "SilenMitateReviewRequired",
+            "rid": "ri.TreatmentPlan.silenMitateReviewRequired",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "treatmentDurationDays": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TreatmentDurationDays",
+            "rid": "ri.TreatmentPlan.treatmentDurationDays",
             "status": {
               "type": "active"
             },
@@ -1984,7 +2378,7 @@
     "TriageVerdict": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1993,20 +2387,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "intakeRecords",
+          "apiName": "sourceResult",
           "cardinality": "ONE",
-          "displayName": "intakeRecords",
+          "displayName": "sourceResult",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RhinitisIntake.intake-to-triage.TriageVerdict",
-          "objectTypeApiName": "RhinitisIntake",
+          "linkTypeRid": "ri.DiagnosticResult.diagnostic-result-informs-verdict.TriageVerdict",
+          "objectTypeApiName": "DiagnosticResult",
           "status": "ACTIVE"
         },
         {
-          "apiName": "diagnosticOrders",
+          "apiName": "treatmentPlans",
           "cardinality": "MANY",
-          "displayName": "diagnosticOrders",
-          "linkTypeRid": "ri.TriageVerdict.triage-to-diagnostic-order.DiagnosticOrder",
-          "objectTypeApiName": "DiagnosticOrder",
+          "displayName": "treatmentPlans",
+          "linkTypeRid": "ri.TriageVerdict.triage-verdict-drives-treatment.TreatmentPlan",
+          "objectTypeApiName": "TreatmentPlan",
           "status": "ACTIVE"
         }
       ],
@@ -2014,7 +2408,7 @@
         "aliases": [],
         "apiName": "TriageVerdict",
         "datasources": [],
-        "description": "Triage decision record that classifies the rhinitis presentation into one of the five condition sub-ADRs or flags for emergency escalation.",
+        "description": "Clinical triage decision issued by the mitate actor determining routing path, urgency, and condition classification.",
         "displayName": "Triage Verdict",
         "icon": {
           "color": "#2D72D2",
@@ -2024,12 +2418,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "conditionCode": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ConditionCode",
-            "rid": "ri.TriageVerdict.conditionCode",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TriageVerdict.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "conditionClassification": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ConditionClassification",
+            "rid": "ri.TriageVerdict.conditionClassification",
             "status": {
               "type": "active"
             },
@@ -2084,6 +2490,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "escalationRequired": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EscalationRequired",
+            "rid": "ri.TriageVerdict.escalationRequired",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -2108,24 +2526,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isEmergencyEscalation": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsEmergencyEscalation",
-            "rid": "ri.TriageVerdict.isEmergencyEscalation",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TriageVerdict.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "triageTimestamp": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "TriageTimestamp",
-            "rid": "ri.TriageVerdict.triageTimestamp",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TriageVerdict.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "routingPath": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RoutingPath",
+            "rid": "ri.TriageVerdict.routingPath",
             "status": {
               "type": "active"
             },
@@ -2144,24 +2574,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "urgencyLevel": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "UrgencyLevel",
-            "rid": "ri.TriageVerdict.urgencyLevel",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "validationDigest": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ValidationDigest",
             "rid": "ri.TriageVerdict.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verdictTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "VerdictTimestamp",
+            "rid": "ri.TriageVerdict.verdictTimestamp",
             "status": {
               "type": "active"
             },
@@ -2174,54 +2604,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "mitateDiagnosticRoutingGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "mitateDiagnosticRoutingGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.mitate-diagnostic-routing-to-repository-anchor.RhinitisIntake",
+          "objectTypeApiName": "RhinitisIntake",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "mitateDiagnosticRoutingDomainItems",
+          "cardinality": "MANY",
+          "displayName": "mitateDiagnosticRoutingDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.mitate-diagnostic-routing-to-canonical-parent.RhinitisIntake",
+          "objectTypeApiName": "RhinitisIntake",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiMitate",
-    "description": "Ontology for the mitate (見立て) Tier-B actor that routes allergic-rhinitis and related ENT conditions through diagnostic intake, triage, treatment planning, and outcome follow-up workflows.",
-    "displayName": "Mitate Diagnostic & Treatment Routing Ontology",
+    "description": "Ontology for the mitate (見立て) Tier-B actor governing allergic-rhinitis diagnostic intake, triage verdicts, treatment plans, and outcome follow-up across five condition sub-ADRs.",
+    "displayName": "Mitate Diagnostic & Treatment Routing",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-mitate-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
