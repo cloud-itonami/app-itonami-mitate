@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace logDiagnosticResult {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    clinicalFindings: {
-      displayName: 'ClinicalFindings';
+    biomarkerValue: {
+      displayName: 'BiomarkerValue';
       multiplicity: false;
       nullable: false;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -41,6 +47,12 @@ export namespace logDiagnosticResult {
       nullable: false;
       type: 'string';
     };
+    findingsSummary: {
+      displayName: 'FindingsSummary';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -53,11 +65,17 @@ export namespace logDiagnosticResult {
       nullable: true;
       type: 'boolean';
     };
-    measurementValue: {
-      displayName: 'MeasurementValue';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     resultTimestamp: {
       displayName: 'ResultTimestamp';
@@ -80,10 +98,12 @@ export namespace logDiagnosticResult {
   };
 
   /**
-   * Record the outcome of a completed diagnostic test including clinical findings and measurements.
+   * Records a diagnostic result including biomarker values and findings summary, binding the validation digest for execution-mode admission.
    */
   export interface Params {
-    readonly clinicalFindings: ActionParam.PrimitiveType<'string'>;
+    readonly biomarkerValue: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -93,11 +113,15 @@ export namespace logDiagnosticResult {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly findingsSummary: ActionParam.PrimitiveType<'string'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly isAbnormal?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly measurementValue: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly resultTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -109,7 +133,7 @@ export namespace logDiagnosticResult {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record the outcome of a completed diagnostic test including clinical findings and measurements.
+     * Records a diagnostic result including biomarker values and findings summary, binding the validation digest for execution-mode admission.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: logDiagnosticResult.Params,
@@ -124,20 +148,23 @@ export namespace logDiagnosticResult {
 }
 
 /**
- * Record the outcome of a completed diagnostic test including clinical findings and measurements.
+ * Records a diagnostic result including biomarker values and findings summary, binding the validation digest for execution-mode admission.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} clinicalFindings
+ * @param {ActionParam.PrimitiveType<"double">} biomarkerValue
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} findingsSummary
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isAbnormal]
- * @param {ActionParam.PrimitiveType<"double">} measurementValue
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} resultTimestamp
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +172,7 @@ export namespace logDiagnosticResult {
 export interface logDiagnosticResult extends ActionDefinition<logDiagnosticResult.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'logDiagnosticResult';
-    description: 'Record the outcome of a completed diagnostic test including clinical findings and measurements.';
+    description: 'Records a diagnostic result including biomarker values and findings summary, binding the validation digest for execution-mode admission.';
     displayName: 'Log Diagnostic Result';
     modifiedEntities: {
       DiagnosticResult: {

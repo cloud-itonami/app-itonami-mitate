@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace createTreatmentPlan {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,8 +41,8 @@ export namespace createTreatmentPlan {
       nullable: false;
       type: 'string';
     };
-    expectedDurationDays: {
-      displayName: 'ExpectedDurationDays';
+    followUpIntervalDays: {
+      displayName: 'FollowUpIntervalDays';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -47,11 +53,17 @@ export namespace createTreatmentPlan {
       nullable: false;
       type: 'string';
     };
-    isReferredToSpecialist: {
-      displayName: 'IsReferredToSpecialist';
+    medicationRegimen: {
+      displayName: 'MedicationRegimen';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     planTimestamp: {
       displayName: 'PlanTimestamp';
@@ -59,11 +71,23 @@ export namespace createTreatmentPlan {
       nullable: false;
       type: 'timestamp';
     };
-    treatmentModality: {
-      displayName: 'TreatmentModality';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
+    };
+    silenMitateReviewRequired: {
+      displayName: 'SilenMitateReviewRequired';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    treatmentDurationDays: {
+      displayName: 'TreatmentDurationDays';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +104,11 @@ export namespace createTreatmentPlan {
   };
 
   /**
-   * Formulate a treatment plan based on diagnostic results and condition-specific sub-ADR guidelines.
+   * Generates a treatment plan with medication regimen, follow-up intervals, and optional Silen mitate review requirement based on the triage verdict.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -91,15 +117,21 @@ export namespace createTreatmentPlan {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly expectedDurationDays: ActionParam.PrimitiveType<'integer'>;
+    readonly followUpIntervalDays: ActionParam.PrimitiveType<'integer'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isReferredToSpecialist?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly medicationRegimen: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly planTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly treatmentModality: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly silenMitateReviewRequired?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly treatmentDurationDays?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace createTreatmentPlan {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Formulate a treatment plan based on diagnostic results and condition-specific sub-ADR guidelines.
+     * Generates a treatment plan with medication regimen, follow-up intervals, and optional Silen mitate review requirement based on the triage verdict.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: createTreatmentPlan.Params,
@@ -124,28 +156,32 @@ export namespace createTreatmentPlan {
 }
 
 /**
- * Formulate a treatment plan based on diagnostic results and condition-specific sub-ADR guidelines.
+ * Generates a treatment plan with medication regimen, follow-up intervals, and optional Silen mitate review requirement based on the triage verdict.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} expectedDurationDays
+ * @param {ActionParam.PrimitiveType<"integer">} followUpIntervalDays
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isReferredToSpecialist]
+ * @param {ActionParam.PrimitiveType<"string">} medicationRegimen
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} planTimestamp
- * @param {ActionParam.PrimitiveType<"string">} treatmentModality
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [silenMitateReviewRequired]
+ * @param {ActionParam.PrimitiveType<"integer">} [treatmentDurationDays]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface createTreatmentPlan extends ActionDefinition<createTreatmentPlan.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'createTreatmentPlan';
-    description: 'Formulate a treatment plan based on diagnostic results and condition-specific sub-ADR guidelines.';
+    description: 'Generates a treatment plan with medication regimen, follow-up intervals, and optional Silen mitate review requirement based on the triage verdict.';
     displayName: 'Create Treatment Plan';
     modifiedEntities: {
       TreatmentPlan: {

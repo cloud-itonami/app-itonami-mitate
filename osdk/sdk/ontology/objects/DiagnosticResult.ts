@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DiagnosticOrder } from './DiagnosticOrder.js';
-import type { TreatmentPlan } from './TreatmentPlan.js';
+import type { TriageVerdict } from './TriageVerdict.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +18,39 @@ import type {
 
 export namespace DiagnosticResult {
   export type PropertyKeys =
-    | 'clinicalFindings'
+    | 'biomarkerValue'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'findingsSummary'
     | 'governanceStatus'
     | 'isAbnormal'
-    | 'measurementValue'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'resultTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly diagnosticOrder: $SingleLinkAccessor<DiagnosticOrder>;
-    readonly treatmentPlans: TreatmentPlan.ObjectSet;
+    readonly informedVerdicts: TriageVerdict.ObjectSet;
+    readonly sourceOrder: $SingleLinkAccessor<DiagnosticOrder>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ClinicalFindings'
+     *   display name: 'BiomarkerValue'
      */
-    readonly clinicalFindings: $PropType['string'] | undefined;
+    readonly biomarkerValue: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,6 +78,12 @@ export namespace DiagnosticResult {
     /**
      *   property status: active
      *
+     *   display name: 'FindingsSummary'
+     */
+    readonly findingsSummary: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -81,9 +96,15 @@ export namespace DiagnosticResult {
     /**
      *   property status: active
      *
-     *   display name: 'MeasurementValue'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly measurementValue: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +153,7 @@ export interface DiagnosticResult extends $ObjectTypeDefinition {
     strictProps: DiagnosticResult.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DiagnosticResult';
-    description: 'Result record from a completed diagnostic test, including findings, measurements, and clinical interpretation.';
+    description: 'Result record returned from diagnostic testing, containing findings, biomarker values, and clinician interpretation.';
     displayName: 'Diagnostic Result';
     icon: {
       type: 'blueprint';
@@ -141,14 +162,14 @@ export interface DiagnosticResult extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      diagnosticOrder: $ObjectMetadata.Link<DiagnosticOrder, false>;
-      treatmentPlans: $ObjectMetadata.Link<TreatmentPlan, true>;
+      informedVerdicts: $ObjectMetadata.Link<TriageVerdict, true>;
+      sourceOrder: $ObjectMetadata.Link<DiagnosticOrder, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,9 +178,15 @@ export interface DiagnosticResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ClinicalFindings'
+       *   display name: 'BiomarkerValue'
        */
-      clinicalFindings: $PropertyDef<'string', 'nullable', 'single'>;
+      biomarkerValue: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,6 +214,12 @@ export interface DiagnosticResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FindingsSummary'
+       */
+      findingsSummary: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -199,9 +232,15 @@ export interface DiagnosticResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MeasurementValue'
+       *   display name: 'OntologyVerificationState'
        */
-      measurementValue: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

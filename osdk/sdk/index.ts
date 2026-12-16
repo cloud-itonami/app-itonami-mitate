@@ -14,6 +14,8 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   DiagnosticOrder,
   DiagnosticResult,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   OutcomeFollowup,
   RhinitisIntake,
   TreatmentPlan,

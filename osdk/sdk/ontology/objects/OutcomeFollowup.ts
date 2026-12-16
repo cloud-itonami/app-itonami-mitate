@@ -17,23 +17,39 @@ import type {
 
 export namespace OutcomeFollowup {
   export type PropertyKeys =
+    | 'adverseEventOccurred'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'followupTimestamp'
     | 'governanceStatus'
-    | 'requiresEscalation'
-    | 'symptomImprovementScore'
-    | 'treatmentAdherenceScore'
+    | 'ontologyVerificationState'
+    | 'outcomeNotes'
+    | 'planAdherenceScore'
+    | 'repositoryAnchorId'
+    | 'symptomResolutionScore'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly treatmentPlan: $SingleLinkAccessor<TreatmentPlan>;
+    readonly trackedPlan: $SingleLinkAccessor<TreatmentPlan>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AdverseEventOccurred'
+     */
+    readonly adverseEventOccurred: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +89,33 @@ export namespace OutcomeFollowup {
     /**
      *   property status: active
      *
-     *   display name: 'RequiresEscalation'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly requiresEscalation: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SymptomImprovementScore'
+     *   display name: 'OutcomeNotes'
      */
-    readonly symptomImprovementScore: $PropType['double'] | undefined;
+    readonly outcomeNotes: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TreatmentAdherenceScore'
+     *   display name: 'PlanAdherenceScore'
      */
-    readonly treatmentAdherenceScore: $PropType['integer'] | undefined;
+    readonly planAdherenceScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SymptomResolutionScore'
+     */
+    readonly symptomResolutionScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -130,8 +158,8 @@ export interface OutcomeFollowup extends $ObjectTypeDefinition {
     strictProps: OutcomeFollowup.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OutcomeFollowup';
-    description: 'Follow-up record tracking patient outcomes after treatment initiation, including symptom trajectory and adherence assessment.';
-    displayName: 'Outcome Follow-up';
+    description: 'Post-treatment follow-up record tracking patient outcomes, symptom resolution, and whether the treatment plan achieved its goals.';
+    displayName: 'Outcome Follow-up Record';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,18 +167,30 @@ export interface OutcomeFollowup extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      treatmentPlan: $ObjectMetadata.Link<TreatmentPlan, false>;
+      trackedPlan: $ObjectMetadata.Link<TreatmentPlan, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AdverseEventOccurred'
+       */
+      adverseEventOccurred: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +230,33 @@ export interface OutcomeFollowup extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RequiresEscalation'
+       *   display name: 'OntologyVerificationState'
        */
-      requiresEscalation: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SymptomImprovementScore'
+       *   display name: 'OutcomeNotes'
        */
-      symptomImprovementScore: $PropertyDef<'double', 'nullable', 'single'>;
+      outcomeNotes: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TreatmentAdherenceScore'
+       *   display name: 'PlanAdherenceScore'
        */
-      treatmentAdherenceScore: $PropertyDef<'integer', 'nullable', 'single'>;
+      planAdherenceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SymptomResolutionScore'
+       */
+      symptomResolutionScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

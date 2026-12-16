@@ -1,7 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TriageVerdict } from './TriageVerdict.js';
+import type { DiagnosticOrder } from './DiagnosticOrder.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +19,48 @@ import type {
 
 export namespace RhinitisIntake {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'conditionCode'
+    | 'consentObtained'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'environmentalTriggerList'
     | 'executionMode'
     | 'governanceStatus'
     | 'intakeTimestamp'
-    | 'priorTreatmentHistory'
-    | 'symptomOnsetDate'
-    | 'symptomSeverityScore'
+    | 'ontologyVerificationState'
+    | 'priorTreatmentCount'
+    | 'repositoryAnchorId'
+    | 'symptomOnset'
+    | 'symptomSeverity'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly triageVerdicts: TriageVerdict.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly diagnosticOrders: DiagnosticOrder.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConditionCode'
+     */
+    readonly conditionCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConsentObtained'
+     */
+    readonly consentObtained: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -56,12 +82,6 @@ export namespace RhinitisIntake {
     /**
      *   property status: active
      *
-     *   display name: 'EnvironmentalTriggerList'
-     */
-    readonly environmentalTriggerList: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -80,21 +100,33 @@ export namespace RhinitisIntake {
     /**
      *   property status: active
      *
-     *   display name: 'PriorTreatmentHistory'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly priorTreatmentHistory: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SymptomOnsetDate'
+     *   display name: 'PriorTreatmentCount'
      */
-    readonly symptomOnsetDate: $PropType['timestamp'] | undefined;
+    readonly priorTreatmentCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SymptomSeverityScore'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly symptomSeverityScore: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SymptomOnset'
+     */
+    readonly symptomOnset: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SymptomSeverity'
+     */
+    readonly symptomSeverity: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +169,7 @@ export interface RhinitisIntake extends $ObjectTypeDefinition {
     strictProps: RhinitisIntake.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RhinitisIntake';
-    description: 'Initial patient intake record capturing symptom profile, duration, and environmental triggers for a rhinitis presentation.';
+    description: 'Initial patient intake record capturing symptom profile, duration, and prior-treatment history for one of the five mitate conditions.';
     displayName: 'Rhinitis Intake Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +178,38 @@ export interface RhinitisIntake extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      triageVerdicts: $ObjectMetadata.Link<TriageVerdict, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      diagnosticOrders: $ObjectMetadata.Link<DiagnosticOrder, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConditionCode'
+       */
+      conditionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConsentObtained'
+       */
+      consentObtained: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,12 +231,6 @@ export interface RhinitisIntake extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EnvironmentalTriggerList'
-       */
-      environmentalTriggerList: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,21 +249,33 @@ export interface RhinitisIntake extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PriorTreatmentHistory'
+       *   display name: 'OntologyVerificationState'
        */
-      priorTreatmentHistory: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SymptomOnsetDate'
+       *   display name: 'PriorTreatmentCount'
        */
-      symptomOnsetDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      priorTreatmentCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SymptomSeverityScore'
+       *   display name: 'RepositoryAnchorId'
        */
-      symptomSeverityScore: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SymptomOnset'
+       */
+      symptomOnset: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SymptomSeverity'
+       */
+      symptomSeverity: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
